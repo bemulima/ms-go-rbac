@@ -22,3 +22,13 @@ mcp_mentor_foundation:
   documentation: docs/mcp-mentor-access.md
   contract: .ai/contracts/mcp-mentor-access-v1.json
   default_enabled: false
+
+help_access:
+  default_enabled: false
+  method: GET
+  path: /private/help/v1/principals/{id}/access
+  caller: ms-go-help
+  credential: RBAC_HELP_ACCESS_TOKEN
+  response: rbac.help-access.v1
+  scope: canonical_default_only
+  grants: explicit_only
