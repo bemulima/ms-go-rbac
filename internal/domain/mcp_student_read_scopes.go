@@ -27,14 +27,23 @@ const (
 	MCPStudentSubmissionsWritePermission = "mcp.submissions.write"
 	MCPStudentValidationRunPermission    = "mcp.validation.run"
 
-	MCPStudentReadScopeLimit = 6
-	MCPStudentAllScopeLimit  = 10
+	MCPStudentHelpReadScope = "help:read"
+	MCPStudentHelpSearchScope = "help:search"
+	MCPStudentHelpReadPermission = "mcp.help.read"
+	MCPStudentHelpSearchPermission = "mcp.help.search"
+
+	MCPStudentReadScopeLimit = 8
+	MCPStudentAllScopeLimit  = 12
 )
 
 // MCPStudentReadScopePermission accepts only exact read-only pilot scopes.
 // Write scopes and all unapproved scopes are never inferred from a role.
 func MCPStudentReadScopePermission(scope string) (string, bool) {
 	switch scope {
+	case MCPStudentHelpReadScope:
+		return MCPStudentHelpReadPermission,true
+	case MCPStudentHelpSearchScope:
+		return MCPStudentHelpSearchPermission,true
 	case MCPStudentCalendarReadScope:
 		return MCPStudentCalendarReadPermission, true
 	case MCPStudentProfileReadScope:
