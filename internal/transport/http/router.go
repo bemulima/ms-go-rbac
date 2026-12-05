@@ -14,7 +14,7 @@ type Router struct {
 	adminHandlers  *adminhandlers.AdminHandlers
 	apiHandlers    *apihandlers.APIHandlers
 	ideStudentRole *private.IDEStudentRoleHandler
-	helpAccess *private.HelpAccessHandler
+	helpAccess     *private.HelpAccessHandler
 }
 
 func NewRouter(adminHandlers *adminhandlers.AdminHandlers, apiHandlers *apihandlers.APIHandlers) *Router {
@@ -43,7 +43,7 @@ func (r *Router) Handler() http.Handler {
 	privateMux := http.NewServeMux()
 	private.RegisterRoutes(privateMux)
 	private.RegisterIDEStudentRoleRoutes(privateMux, r.ideStudentRole)
-	private.RegisterHelpAccessRoutes(privateMux,r.helpAccess)
+	private.RegisterHelpAccessRoutes(privateMux, r.helpAccess)
 	mux.Handle("/private/", http.StripPrefix("/private", privateMux))
 
 	// No network caller currently has a verified role-management authority.

@@ -94,7 +94,7 @@ func bootstrap() (*http.Server, error) {
 	}
 	router := httptransport.NewRouter(adminHandlers, apiHandlers)
 	if cfg.HelpAccessEnabled {
-		router.SetHelpAccess(&privatehandlers.HelpAccessHandler{Token:cfg.HelpAccessToken,Reader:usecase.HelpAccessUsecase{Reader:repo.HelpAccessReader{Pool:pool}}})
+		router.SetHelpAccess(&privatehandlers.HelpAccessHandler{Token: cfg.HelpAccessToken, Reader: usecase.HelpAccessUsecase{Reader: repo.HelpAccessReader{Pool: pool}}})
 	}
 	if cfg.IDEStudentRoleEnabled {
 		router.SetIDEStudentRoleRead(&privatehandlers.IDEStudentRoleHandler{

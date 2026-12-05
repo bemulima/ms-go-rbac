@@ -27,9 +27,9 @@ const (
 	MCPStudentSubmissionsWritePermission = "mcp.submissions.write"
 	MCPStudentValidationRunPermission    = "mcp.validation.run"
 
-	MCPStudentHelpReadScope = "help:read"
-	MCPStudentHelpSearchScope = "help:search"
-	MCPStudentHelpReadPermission = "mcp.help.read"
+	MCPStudentHelpReadScope        = "help:read"
+	MCPStudentHelpSearchScope      = "help:search"
+	MCPStudentHelpReadPermission   = "mcp.help.read"
 	MCPStudentHelpSearchPermission = "mcp.help.search"
 
 	MCPStudentReadScopeLimit = 8
@@ -41,9 +41,9 @@ const (
 func MCPStudentReadScopePermission(scope string) (string, bool) {
 	switch scope {
 	case MCPStudentHelpReadScope:
-		return MCPStudentHelpReadPermission,true
+		return MCPStudentHelpReadPermission, true
 	case MCPStudentHelpSearchScope:
-		return MCPStudentHelpSearchPermission,true
+		return MCPStudentHelpSearchPermission, true
 	case MCPStudentCalendarReadScope:
 		return MCPStudentCalendarReadPermission, true
 	case MCPStudentProfileReadScope:

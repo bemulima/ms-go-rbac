@@ -11,10 +11,14 @@ import (
 // This readback never falls back to another tenant or resource scope. Mentor
 // is a separately scoped role and must use its own current-owner proof.
 type HelpAccessReader struct{ Pool *pgxpool.Pool }
-func(r HelpAccessReader)ReadHelpAccess(ctx context.Context,subject string)(domain.HelpAccess,error){
-	if r.Pool==nil{return domain.HelpAccess{},domain.ErrAuthorityUnavailable}
-	ctx,cancel:=context.WithTimeout(ctx,4*time.Second);defer cancel()
-	const q=`
+
+func (r HelpAccessReader) ReadHelpAccess(ctx context.Context, subject string) (domain.HelpAccess, error) {
+	if r.Pool == nil {
+		return domain.HelpAccess{}, domain.ErrAuthorityUnavailable
+	}
+	ctx, cancel := context.WithTimeout(ctx, 4*time.Second)
+	defer cancel()
+	const q = `
 WITH roles AS (
  SELECT pr.role_id,r.key FROM public.principal_role pr JOIN public.role r ON r.id=pr.role_id
  WHERE pr.principal_id=$1 AND pr.principal_kind=$2 AND pr.tenant_id=$3 AND pr.service_id=$4 AND pr.resource_kind=$5 AND pr.resource_id=$6
@@ -30,7 +34,9 @@ SELECT (SELECT count(*) FROM roles),COALESCE((SELECT min(key) FROM roles),''),
  COALESCE((SELECT array_agg(action ORDER BY action) FROM allowed),ARRAY[]::text[])
 `
 	var count int64
-	out:=domain.HelpAccess{SchemaVersion:domain.HelpAccessSchema,Subject:subject}
-	if err:=r.Pool.QueryRow(ctx,q,subject,string(defaultRoleKind),defaultTenantID,defaultServiceID,defaultScopeKind,defaultResourceID).Scan(&count,&out.Role,&out.Permissions);err!=nil||count>1||ctx.Err()!=nil{return domain.HelpAccess{},domain.ErrAuthorityUnavailable}
-	return out,nil
+	out := domain.HelpAccess{SchemaVersion: domain.HelpAccessSchema, Subject: subject}
+	if err := r.Pool.QueryRow(ctx, q, subject, string(defaultRoleKind), defaultTenantID, defaultServiceID, defaultScopeKind, defaultResourceID).Scan(&count, &out.Role, &out.Permissions); err != nil || count > 1 || ctx.Err() != nil {
+		return domain.HelpAccess{}, domain.ErrAuthorityUnavailable
+	}
+	return out, nil
 }
