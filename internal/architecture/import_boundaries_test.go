@@ -58,7 +58,7 @@ func TestTransportContoursUseTheApprovedLayout(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	assertDirectDirectories(t, filepath.Join(root, "internal", "transport"), map[string]bool{"http": true, "message": true})
+	assertDirectDirectories(t, filepath.Join(root, "internal", "transport"), map[string]bool{"cli": true, "http": true, "message": true})
 	assertDirectDirectories(t, filepath.Join(root, "internal", "transport", "http"), map[string]bool{"api": true, "admin": true, "private": true, "common": true})
 	if _, err := os.Stat(filepath.Join(root, "internal", "adapters")); !os.IsNotExist(err) {
 		t.Error("internal/adapters must not exist")
