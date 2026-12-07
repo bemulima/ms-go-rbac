@@ -7,6 +7,8 @@ func TestCAP77CapabilityEditorialPermission(t *testing.T) {
 		t.Fatal("capability editorial permission absent")
 	}
 	for _, p := range []string{"help.capability.execute", "teacher.goal.create", "help.capability.grant"} {
-		if ValidHelpPermission(p) { t.Fatalf("unrecognized execution/grant permission accepted: %s",p) }
+		if ValidHelpPermission(p) {
+			t.Fatalf("unrecognized execution/grant permission accepted: %s", p)
+		}
 	}
 }
