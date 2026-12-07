@@ -25,6 +25,12 @@ grant alone never proves 002 history.
 
 Role descriptions and a hierarchy diagram in the old wiki are not themselves enforced policy. Active authorization is determined by stored assignments and the code path that is actually wired.
 
+Migration `019_help_permissions` registers the Help permission catalog.
+Migration `020_help_admin_default_grants` assigns every registered Help action
+to the canonical `admin` role at global scope. It records only the grants it
+creates so rollback preserves pre-existing grants. The usual Help authority
+still checks the current default role and any explicit deny override.
+
 ## Migration execution
 
 `cmd/ms-rbac-migrate` is the single forward migration runner. It reads the
