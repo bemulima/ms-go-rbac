@@ -43,3 +43,22 @@ BLOCKED; this command must not be used to manufacture an Admin.
 
 Source tests: go test ./cmd/ms-rbac-cap77-fixture; live fixture acceptance
 requires separate owner-approved execution. All new code and tests NOT_RUN.
+
+## Optional real-owner integration test
+
+On a separately approved fresh fixture (not a previously granted editor),
+provide RBAC_CAP77_FIXTURE_TEST_DSN privately, RBAC_CAP77_FIXTURE_TEST_APPROVAL=DISPOSABLE_ONLY,
+HELP74_ISOLATED_RUN, RBAC_CAP77_FIXTURE_TEST_USER,
+RBAC_CAP77_FIXTURE_TEST_ADMIN and RBAC_CAP77_FIXTURE_TEST_STUDENT. The last two
+are distinct already verified Auth identities provisioned by existing owner
+paths. Then run:
+
+```sh
+go test ./cmd/ms-rbac-cap77-fixture -run '^TestCAP77FixtureSQLGrantAndReadback$' -count=1 -v
+```
+
+This invokes the actual operator command and reads the real RBAC owner
+projection before/after, rejects a Student subject, asserts exactly one new
+Admin permission and unchanged Student permissions, and checks idempotent
+repeat. The test deliberately retains the disposable grant. Without opt-in it
+skips; that is not real DB acceptance.
