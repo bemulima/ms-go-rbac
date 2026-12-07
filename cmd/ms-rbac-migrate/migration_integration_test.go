@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/example/ms-rbac-service/internal/domain/model"
+	repo "github.com/example/ms-rbac-service/internal/infrastructure/persistence/postgres"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -107,6 +108,60 @@ func TestExplicitLegacyProfileStillCreatesItsHistoricalAssignments(t *testing.T)
 		t.Fatalf("legacy seed rows: roles=%d principals=%d assignments=%d; want roles=%d, principals=7, assignments=7", roles, principals, assignments, wantRoles)
 	}
 	assertCanonicalAndMentorMetadata(t, ctx, pool)
+}
+
+func TestHelpAdminDefaultGrantsUpgradeAndRollback(t *testing.T) {
+	ctx := context.Background()
+	admin, dsn := migrationTestAdmin(t)
+	pool := migrationTestPool(t, ctx, dsn, newMigrationTestDatabase(t, ctx, admin))
+	migrations := repositoryMigrations(t)
+	const version = "020_help_admin_default_grants.up.sql"
+	upgrade := migrations[len(migrations)-1]
+	if upgrade.version != version {
+		t.Fatalf("last migration = %q, want %q", upgrade.version, version)
+	}
+	if err := apply(ctx, pool, state{}, migrations[:len(migrations)-1], profileLegacy); err != nil {
+		t.Fatal(err)
+	}
+	_, err := pool.Exec(ctx, `INSERT INTO role_permission (role_id, permission_id, resource_id)
+		SELECT r.id, h.permission_id, '00000000-0000-0000-0000-000000000000'
+		FROM role r CROSS JOIN help_permission h WHERE r.key = 'admin' AND h.action = 'help.catalog.read'`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 2; i++ {
+		if err := apply(ctx, pool, state{}, migrations, profileLegacy); err != nil {
+			t.Fatal(err)
+		}
+	}
+	reader := repo.HelpAccessReader{Pool: pool}
+	const adminID = "00000000-0000-0000-0000-0000000000a1"
+	const studentID = "00000000-0000-0000-0000-0000000000b1"
+	for _, identity := range []struct {
+		id, role string
+		count    int
+	}{{adminID, "admin", 18}, {studentID, "student", 0}} {
+		access, err := reader.ReadHelpAccess(ctx, identity.id)
+		if err != nil || access.Role != identity.role || len(access.Permissions) != identity.count {
+			t.Fatalf("%s Help access = %+v, err=%v", identity.role, access, err)
+		}
+	}
+	contents, err := os.ReadFile(upgrade.downPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	connection, err := pool.Acquire(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer connection.Release()
+	if err := executeRollbackFile(ctx, connection.Conn(), string(contents), version); err != nil {
+		t.Fatal(err)
+	}
+	access, err := reader.ReadHelpAccess(ctx, adminID)
+	if err != nil || len(access.Permissions) != 1 || access.Permissions[0] != "help.catalog.read" {
+		t.Fatalf("Admin Help access after rollback = %+v, err=%v", access, err)
+	}
 }
 
 func TestHistoricalSchemaAdoptionRecordsAndPreservesSeedDisposition(t *testing.T) {
