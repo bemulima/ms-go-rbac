@@ -45,3 +45,8 @@ commands:
   - {name: migrate-native, run: 'task migrate:native', requires_approval: true, risk: database-write}
   - {name: migrate-native-legacy-fixtures, run: task migrate-native-legacy-fixtures, requires_approval: true, risk: database-write}
   - {name: run-native, run: 'task run:native', requires_approval: true, risk: lifecycle}
+
+  - {name: mcp-fixture-inspect-mcp-grant, run: "go run ./cmd/ms-go-rbac-cli rbac inspect-mcp-grant --input=-", requires_approval: true, risk: disposable-integration-fixture}
+  - {name: mcp-fixture-grant-mcp-scope, run: "go run ./cmd/ms-go-rbac-cli rbac grant-mcp-scope --input=-", requires_approval: true, risk: disposable-integration-fixture}
+  - {name: mcp-fixture-remove-mcp-scope, run: "go run ./cmd/ms-go-rbac-cli rbac remove-mcp-scope --input=-", requires_approval: true, risk: disposable-integration-fixture}
+  - {name: mcp-fixture-restore-mcp-scope, run: "go run ./cmd/ms-go-rbac-cli rbac restore-mcp-scope --input=-", requires_approval: true, risk: disposable-integration-fixture}

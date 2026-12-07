@@ -20,3 +20,5 @@ This repository owns RBAC architecture and its HTTP, NATS, and database contract
 - [Signed Mentor scoped-role readback — source only](mentor-scoped-role-readback.md)
 - [Default-off Mentor owner composition — source only](mentor-owner-composition.md)
 - [Explicitly enabled Mentor executable wiring — source only](mentor-owner-runtime.md)
+
+- [Disposable public MCP grant fixture](mcp-grant-fixture.md)
