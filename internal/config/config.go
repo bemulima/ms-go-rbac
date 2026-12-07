@@ -30,6 +30,8 @@ type Config struct {
 	CacheTTL                             time.Duration
 	IDEStudentRoleEnabled                bool
 	IDEStudentRoleToken                  string
+	HelpAccessEnabled                    bool
+	HelpAccessToken                      string
 	MentorOwner                          MentorOwnerConfig
 }
 
@@ -87,6 +89,22 @@ func Load() (Config, error) {
 		}
 		cfg.IDEStudentRoleEnabled = true
 		cfg.IDEStudentRoleToken = token
+	}
+	helpFlag := os.Getenv("RBAC_HELP_ACCESS_ENABLED")
+	if helpFlag != "" && helpFlag != "false" && helpFlag != "true" {
+		return Config{}, fmt.Errorf("RBAC_HELP_ACCESS_ENABLED must be true or false")
+	}
+	if helpFlag == "true" {
+		token := os.Getenv("RBAC_HELP_ACCESS_TOKEN")
+		lower := strings.ToLower(token)
+		if len(token) < 32 || len(token) > 4096 || strings.Contains(lower, "change-me") || strings.Contains(lower, "placeholder") || strings.Contains(lower, "replace-me") || strings.Contains(lower, "example") || strings.Contains(token, "${") || strings.IndexFunc(token, func(ch rune) bool { return ch < 33 || ch > 126 || ch == ',' }) >= 0 {
+			return Config{}, fmt.Errorf("RBAC_HELP_ACCESS_TOKEN invalid")
+		}
+		if token == cfg.IDEStudentRoleToken {
+			return Config{}, fmt.Errorf("Help capability requires a distinct token")
+		}
+		cfg.HelpAccessEnabled = true
+		cfg.HelpAccessToken = token
 	}
 	cfg.MentorOwner, err = loadMentorOwner()
 	if err != nil {
