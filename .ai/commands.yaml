@@ -45,3 +45,6 @@ commands:
   - {name: migrate-native, run: 'task migrate:native', requires_approval: true, risk: database-write}
   - {name: migrate-native-legacy-fixtures, run: task migrate-native-legacy-fixtures, requires_approval: true, risk: database-write}
   - {name: run-native, run: 'task run:native', requires_approval: true, risk: lifecycle}
+  - {name: cap77-fixture-source, run: "go test ./cmd/ms-rbac-cap77-fixture", requires_approval: false, risk: source-only-fixture-admission}
+  - {name: cap77-fixture-grant, run: "go run ./cmd/ms-rbac-cap77-fixture", requires_approval: true, risk: isolated-disposable-role-permission-write}
+  - {name: cap77-fixture-real, run: "go test ./cmd/ms-rbac-cap77-fixture -run '^TestCAP77FixtureSQLGrantAndReadback$' -count=1 -v", requires_approval: true, risk: isolated-disposable-owner-permission-write}

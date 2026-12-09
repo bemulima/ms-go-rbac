@@ -116,11 +116,21 @@ func TestHelpAdminDefaultGrantsUpgradeAndRollback(t *testing.T) {
 	pool := migrationTestPool(t, ctx, dsn, newMigrationTestDatabase(t, ctx, admin))
 	migrations := repositoryMigrations(t)
 	const version = "020_help_admin_default_grants.up.sql"
-	upgrade := migrations[len(migrations)-1]
-	if upgrade.version != version {
-		t.Fatalf("last migration = %q, want %q", upgrade.version, version)
+	// This is the historical 020 boundary, independent of later migrations.
+	// Applying a successor before rolling 020 back is not a valid test of 020.
+	index := -1
+	for n, migration := range migrations {
+		if migration.version == version {
+			index = n
+			break
+		}
 	}
-	if err := apply(ctx, pool, state{}, migrations[:len(migrations)-1], profileLegacy); err != nil {
+	if index < 1 {
+		t.Fatalf("missing historical migration %q", version)
+	}
+	upgrade := migrations[index]
+	migrations = migrations[:index+1]
+	if err := apply(ctx, pool, state{}, migrations[:index], profileLegacy); err != nil {
 		t.Fatal(err)
 	}
 	_, err := pool.Exec(ctx, `INSERT INTO role_permission (role_id, permission_id, resource_id)
